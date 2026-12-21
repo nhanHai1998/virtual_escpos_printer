@@ -1,0 +1,1610 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Virtual Printer Studio — Bảng điều khiển QA</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --line: #e5e9f0;
+      --line-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-2: #475569;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --receipt: #2563eb;
+      --receipt-soft: #eff6ff;
+      --label: #0d9488;
+      --label-soft: #f0fdfa;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: #166534;
+    }
+
+    .live-pill.off {
+      background: var(--danger-soft);
+      color: #991b1b;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.18);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ip-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Layout */
+    .shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 78px;
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar {
+        position: static;
+      }
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-2);
+      margin: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-2);
+      padding: 5px 8px;
+    }
+
+    .btn-ghost:hover {
+      background: #f1f5f9;
+      color: var(--text);
+      border-color: transparent;
+    }
+
+    .btn-danger-soft {
+      border-color: #fecaca;
+      background: #fff5f5;
+      color: var(--danger);
+    }
+
+    .btn-danger-soft:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Printer Card */
+    .p-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--receipt);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .p-card.kind-label {
+      border-left-color: var(--label);
+    }
+
+    .p-card.is-off {
+      opacity: 0.72;
+      border-left-color: #cbd5e1;
+    }
+
+    .p-card:hover {
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 8px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .p-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .p-name {
+      font-weight: 700;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .p-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tag-receipt {
+      background: var(--receipt-soft);
+      color: var(--receipt);
+    }
+
+    .tag-label {
+      background: var(--label-soft);
+      color: var(--label);
+    }
+
+    .tag-ok {
+      background: var(--ok-soft);
+      color: #166534;
+    }
+
+    .tag-warn {
+      background: var(--warn-soft);
+      color: #92400e;
+    }
+
+    .tag-danger {
+      background: var(--danger-soft);
+      color: #991b1b;
+    }
+
+    .tag-gray {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .p-addr {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .p-addr:hover {
+      color: var(--primary);
+    }
+
+    .p-controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-bottom: 4px;
+    }
+
+    select,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .p-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid #f1f5f9;
+      gap: 6px;
+    }
+
+    .p-stats {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .p-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      flex: 0 0 auto;
+      display: inline-block;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 999px;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked+.slider {
+      background: var(--ok);
+    }
+
+    .switch input:checked+.slider::before {
+      transform: translateX(16px);
+    }
+
+    /* Main Workspace */
+    .main-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-height: 540px;
+    }
+
+    .ws-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .ws-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ws-body {
+      padding: 16px;
+    }
+
+    /* Stats strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .stats-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Filter chips */
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text-2);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
+    }
+
+    /* Receipts Grid */
+    .r-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 14px;
+    }
+
+    .lanes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .lane {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .lane-head {
+      padding: 10px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lane-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 680px;
+      overflow: auto;
+    }
+
+    .r-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .r-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .r-head {
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .r-mat {
+      background-color: #eef1f6;
+      background-image: radial-gradient(#cfd6e2 1px, transparent 1px);
+      background-size: 12px 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      max-height: 620px;
+      overflow: auto;
+      cursor: zoom-in;
+    }
+
+    .r-mat img {
+      display: block;
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+      image-rendering: auto;
+    }
+
+    .r-foot {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: auto;
+    }
+
+    .r-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .r-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    /* Empty */
+    .empty {
+      padding: 56px 20px;
+      text-align: center;
+      color: var(--muted);
+      border: 1.5px dashed var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .empty-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    /* Events */
+    .evt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .evt {
+      display: flex;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-left: 3px solid #94a3b8;
+      font-size: 12.5px;
+      align-items: baseline;
+    }
+
+    .evt.warn {
+      border-left-color: var(--warn);
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .evt.error {
+      border-left-color: var(--danger);
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .evt-time {
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 18px;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kind-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kind-opt {
+      border: 1.5px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 11px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .kind-opt strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .kind-opt span {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .kind-opt.selected.receipt {
+      border-color: var(--receipt);
+      background: var(--receipt-soft);
+    }
+
+    .kind-opt.selected.label {
+      border-color: var(--label);
+      background: var(--label-soft);
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-2);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .form-err {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Image Zoom Modal */
+    .zoom-modal {
+      background: #e2e8f0;
+      border-radius: 14px;
+      max-width: 92vw;
+      max-height: 92vh;
+      overflow: auto;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .zoom-modal img {
+      max-width: 100%;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🖨</div>
+      <span>Virtual Printer Studio</span>
+      <span id="livePill" class="live-pill off"><span class="dot"></span><span id="liveText">Đang nối</span></span>
+    </div>
+    <div class="topbar-right" id="ipsBar"></div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="panel-head">
+        <h2 class="panel-title">Máy in ảo (<span id="printerCount">0</span>)</h2>
+        <button class="btn btn-primary btn-sm" onclick="openPrinterModal(null)">+ Thêm máy</button>
+      </div>
+      <div id="printersList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </aside>
+
+    <section class="main-card">
+      <div class="ws-head">
+        <div class="tabs">
+          <button id="tabReceipts" class="tab active" onclick="switchTab('receipts')">Hộp thư phiếu &amp; tem (<span
+              id="tabRecCount">0</span>)</button>
+          <button id="tabEvents" class="tab" onclick="switchTab('events')">Nhật ký giao thức (<span
+              id="tabEvtCount">0</span>)</button>
+        </div>
+        <div class="ws-tools">
+          <div class="tabs">
+            <button id="viewLane" class="tab active" onclick="setViewMode('lane')">Theo từng máy</button>
+            <button id="viewGrid" class="tab" onclick="setViewMode('grid')">Gộp tất cả</button>
+          </div>
+          <button id="selectAllBtn" class="btn btn-sm" onclick="toggleSelectVisible()">Chọn hết</button>
+          <button id="deleteSelectedBtn" class="btn btn-danger-soft btn-sm" style="display:none;" onclick="deleteSelected()">Xoá đã chọn (0)</button>
+          <button id="toggleAllBtn" class="btn btn-sm" onclick="toggleAllReceipts()">Thu gọn hết</button>
+          <button class="btn btn-danger-soft btn-sm" onclick="clearReceipts()">Xoá tất cả</button>
+        </div>
+      </div>
+
+      <div class="ws-body" id="paneReceipts">
+        <div class="stats-strip" id="statsStrip"></div>
+        <div class="filter-chips" id="statusChips" style="margin-bottom:8px;"></div>
+        <div class="filter-chips" id="filterChips"></div>
+        <div id="receiptsArea"></div>
+      </div>
+
+      <div class="ws-body" id="paneEvents" style="display:none;">
+        <div id="eventsList" class="evt-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Add / Edit Printer Modal -->
+  <div id="printerBackdrop" class="backdrop" onclick="if (event.target === this) closePrinterModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="pmTitle">Thêm máy in ảo</h3>
+        <button class="btn btn-ghost" onclick="closePrinterModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Loại máy in</label>
+          <div class="kind-picker">
+            <button type="button" id="kindReceipt" class="kind-opt receipt selected" onclick="selectKind('receipt')">
+              <strong>🧾 In phiếu / Bill</strong>
+              <span>ESC/POS (GS v 0)</span>
+            </button>
+            <button type="button" id="kindLabel" class="kind-opt label" onclick="selectKind('label')">
+              <strong>🏷 In tem / Nhãn</strong>
+              <span>TSPL (BITMAP / PRINT)</span>
+            </button>
+          </div>
+        </div>
+        <div class="form-2col">
+          <div class="field">
+            <label>Tên máy in</label>
+            <input id="pmName" type="text" placeholder="vd: Máy Bếp Nóng" />
+          </div>
+          <div class="field">
+            <label>Cổng TCP (mặc định 9100)</label>
+            <input id="pmPort" type="number" min="1" max="65535" />
+          </div>
+        </div>
+        <div class="field">
+          <label><span>IP lắng nghe (Bind IP)</span><span style="color:var(--muted);font-weight:500;">Trống = tất cả
+              IP</span></label>
+          <input id="pmBindIP" type="text" list="ipSuggestions"
+            placeholder="vd: 192.168.1.201 (để chạy nhiều máy cùng port 9100)" />
+          <datalist id="ipSuggestions"></datalist>
+        </div>
+        <div class="form-2col">
+          <div class="field">
+            <label>Khổ giấy</label>
+            <select id="pmPaper"></select>
+          </div>
+          <div class="field">
+            <label>Độ trễ in (ms)</label>
+            <input id="pmDelay" type="number" min="0" max="15000" step="250" value="0" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Trạng thái / Lỗi giả lập</label>
+          <select id="pmMode"></select>
+        </div>
+        <div id="pmErr" class="form-err"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closePrinterModal()">Huỷ</button>
+        <button class="btn btn-primary" onclick="savePrinter()">Lưu cấu hình</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zoom Modal -->
+  <div id="zoomBackdrop" class="backdrop" onclick="if (event.target === this) closeZoom()">
+    <div class="zoom-modal">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <a id="zoomDownload" download><button class="btn btn-primary btn-sm">Tải PNG</button></a>
+        <button class="btn btn-sm" onclick="closeZoom()">Đóng</button>
+      </div>
+      <img id="zoomImg" src="" alt="Preview" />
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const MODES = [
+      { value: "ok", label: "Bình thường (OK)" },
+      { value: "paper_out", label: "Hết giấy (0x72)" },
+      { value: "paper_near_end", label: "Sắp hết giấy (0x1E)" },
+      { value: "cover_open", label: "Mở nắp (0x16)" },
+      { value: "offline", label: "Ngoại tuyến (từ chối TCP)" },
+      { value: "drop_mid_send", label: "Đứt TCP giữa chừng" },
+      { value: "no_status_reply", label: "Không trả lời DLE EOT" }
+    ];
+
+    const PAPER_BY_KIND = {
+      receipt: ["80mm", "58mm"],
+      label: ["50x30", "40x30", "40x25", "35x22", "50x40", "60x40"]
+    };
+
+    let state = { localIps: [], printers: [], receipts: [], events: [] };
+    let activeTab = "receipts";
+    let viewMode = "lane"; // "lane" (1 column per printer) | "grid"
+    let filterVal = "all"; // "all" | "kind:receipt" | "kind:label" | printerId
+    let statusFilter = "all"; // "all" | "queued" | "printing" | "printed" | "failed"
+    let collapsedIds = new Set();
+    let selectedIds = new Set();
+    let defaultCollapsed = false;
+    let editingId = null;
+    let selectedKind = "receipt";
+    let toastTimer = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "";
+      return new Date(iso).toLocaleTimeString("vi-VN", { hour12: false });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt).then(() => showToast("Đã copy: " + txt));
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("tabReceipts").classList.toggle("active", tab === "receipts");
+      document.getElementById("tabEvents").classList.toggle("active", tab === "events");
+      document.getElementById("paneReceipts").style.display = tab === "receipts" ? "" : "none";
+      document.getElementById("paneEvents").style.display = tab === "events" ? "" : "none";
+    }
+
+    function renderAll() {
+      renderIPs();
+      renderPrinters();
+      renderStats();
+      renderFilterChips();
+      renderReceipts();
+      renderEvents();
+    }
+
+    function renderIPs() {
+      const bar = document.getElementById("ipsBar");
+      const ips = state.localIps && state.localIps.length ? state.localIps : ["127.0.0.1"];
+      bar.innerHTML = `<span style="font-size:12px;color:var(--muted);font-weight:600;">IP LAN:</span>` +
+        ips.map(ip => `<button class="ip-btn" title="Bấm để copy" onclick="copyText('${esc(ip)}')">📋 ${esc(ip)}</button>`).join("");
+    }
+
+    function renderPrinters() {
+      const box = document.getElementById("printersList");
+      document.getElementById("printerCount").textContent = state.printers.length;
+      const firstIp = (state.localIps && state.localIps[0]) || "127.0.0.1";
+
+      box.innerHTML = state.printers.map(p => {
+        const dispIp = p.bindIp || firstIp;
+        const isLabel = p.kind === "label";
+        const kindTag = isLabel
+          ? `<span class="tag tag-label">🏷 In tem · ${esc(p.paperSize || "50x30")}</span>`
+          : `<span class="tag tag-receipt">🧾 In phiếu · ${esc(p.paperSize || "80mm")}</span>`;
+        const statusTag = p.listening
+          ? `<span class="tag tag-ok">● :${p.port}</span>`
+          : p.listenError
+            ? `<span class="tag tag-danger">Lỗi port</span>`
+            : `<span class="tag tag-gray">Tắt</span>`;
+        const modeOpts = MODES.map(m =>
+          `<option value="${m.value}" ${p.mode === m.value ? "selected" : ""}>${esc(m.label)}</option>`
+        ).join("");
+        const modeWarn = p.mode !== "ok" ? `<span class="tag tag-warn">Giả lập lỗi</span>` : "";
+
+        return `
+          <div class="p-card ${isLabel ? "kind-label" : ""} ${!p.enabled ? "is-off" : ""}">
+            <div class="p-head">
+              <div>
+                <div class="p-name">${esc(p.name)}</div>
+                <div class="p-addr" onclick="copyText('${esc(dispIp)}:${p.port}')" title="Copy địa chỉ">${esc(dispIp)}:${p.port}</div>
+              </div>
+              <label class="switch" title="${p.enabled ? "Tắt cổng" : "Mở cổng"}">
+                <input type="checkbox" ${p.enabled ? "checked" : ""} onchange="patchPrinter('${esc(p.id)}', { enabled: this.checked })" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="p-tags">${kindTag}${statusTag}${modeWarn}</div>
+            ${p.listenError ? `<div class="tag tag-danger" style="margin-top:6px;white-space:normal;">${esc(p.listenError)}</div>` : ""}
+            <div class="p-controls">
+              <div class="field">
+                <label>Trạng thái nhanh</label>
+                <select onchange="patchPrinter('${esc(p.id)}', { mode: this.value })">${modeOpts}</select>
+              </div>
+              <div class="field">
+                <label><span>Độ trễ in (test hàng đợi)</span><span>${p.delayMs} ms</span></label>
+                <input type="range" min="0" max="8000" step="250" value="${p.delayMs}"
+                  onchange="patchPrinter('${esc(p.id)}', { delayMs: Number(this.value) })" />
+              </div>
+            </div>
+            <div class="p-foot">
+              <div class="p-stats">${p.totalReceipts} phiếu · ${p.activeClients} đang nối${p.isPrinting ? " · đang in" : ""}${p.queuePending > 0 ? " · chờ " + p.queuePending : ""}</div>
+              <div class="p-btns">
+                <button class="btn btn-sm" onclick="openPrinterModal('${esc(p.id)}')">✏️ Sửa</button>
+                <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deletePrinter('${esc(p.id)}', '${esc(p.name)}')">Xoá</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStats() {
+      const all = state.receipts || [];
+      const queued = all.filter(r => r.status === "queued").length;
+      const printing = all.filter(r => r.status === "printing").length;
+      const printed = all.filter(r => !r.status || r.status === "printed").length;
+      const failed = all.filter(r => r.status === "failed").length;
+      const warns = all.filter(r => r.isDuplicate || (r.isBlank && r.status !== "failed") || r.kindMismatch).length;
+      document.getElementById("tabRecCount").textContent = all.length;
+      document.getElementById("tabEvtCount").textContent = (state.events || []).length;
+      document.getElementById("statsStrip").innerHTML = `
+        <div class="stat-box"><div class="stat-val" style="color:var(--warn);">${queued + printing}</div><div class="stat-lbl">Chờ (${queued}) · Đang in (${printing})</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--ok);">${printed}</div><div class="stat-lbl">Đã in thành công</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:${failed ? "var(--danger)" : "var(--muted)"};">${failed}</div><div class="stat-lbl">Chưa in / Thất bại</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:${warns ? "var(--danger)" : "var(--muted)"};">${warns}</div><div class="stat-lbl">Cảnh báo (trùng/trắng/sai loại)</div></div>
+      `;
+
+      const sChips = [
+        { key: "all", label: `Tất cả trạng thái (${all.length})` },
+        { key: "queued", label: `⏳ Chờ in (${queued})` },
+        { key: "printing", label: `🖨 Đang in (${printing})` },
+        { key: "printed", label: `✅ Đã in (${printed})` },
+        { key: "failed", label: `❌ Thất bại (${failed})` }
+      ];
+      document.getElementById("statusChips").innerHTML = sChips.map(c =>
+        `<button class="chip ${statusFilter === c.key ? "active" : ""}" onclick="setStatusFilter('${c.key}')">${esc(c.label)}</button>`
+      ).join("");
+    }
+
+    function setStatusFilter(val) {
+      statusFilter = val;
+      renderStats();
+      renderReceipts();
+    }
+
+    function renderFilterChips() {
+      const chips = [
+        { key: "all", label: "Tất cả" },
+        { key: "kind:receipt", label: "🧾 Chỉ máy phiếu" },
+        { key: "kind:label", label: "🏷 Chỉ máy tem" },
+        ...state.printers.map(p => ({ key: p.id, label: `${p.name} (:${p.port})` }))
+      ];
+      document.getElementById("filterChips").innerHTML = chips.map(c =>
+        `<button class="chip ${filterVal === c.key ? "active" : ""}" onclick="setFilter('${esc(c.key)}')">${esc(c.label)}</button>`
+      ).join("");
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById("viewLane").classList.toggle("active", mode === "lane");
+      document.getElementById("viewGrid").classList.toggle("active", mode === "grid");
+      renderReceipts();
+    }
+
+    function setFilter(val) {
+      filterVal = val;
+      renderFilterChips();
+      renderReceipts();
+    }
+
+    function isCollapsed(id) {
+      return defaultCollapsed ? !collapsedIds.has(id) : collapsedIds.has(id);
+    }
+
+    function toggleReceipt(id) {
+      if (collapsedIds.has(id)) collapsedIds.delete(id);
+      else collapsedIds.add(id);
+      renderReceipts();
+    }
+
+    function toggleAllReceipts() {
+      defaultCollapsed = !defaultCollapsed;
+      collapsedIds.clear();
+      document.getElementById("toggleAllBtn").textContent = defaultCollapsed ? "Mở hết ảnh" : "Thu gọn hết";
+      renderReceipts();
+    }
+
+    function statusBadgeHTML(st) {
+      switch (st) {
+        case "queued":   return `<span class="tag tag-warn">⏳ CHỜ IN</span>`;
+        case "printing": return `<span class="tag tag-receipt">● ĐANG IN</span>`;
+        case "failed":   return `<span class="tag tag-danger">✕ THẤT BẠI</span>`;
+        default:         return `<span class="tag tag-ok">✓ ĐÃ IN</span>`;
+      }
+    }
+
+    function getVisibleReceipts() {
+      let list = state.receipts || [];
+      if (statusFilter !== "all") list = list.filter(r => (r.status || "printed") === statusFilter);
+      if (filterVal === "kind:receipt") list = list.filter(r => r.printerKind !== "label");
+      else if (filterVal === "kind:label") list = list.filter(r => r.printerKind === "label");
+      else if (filterVal !== "all") list = list.filter(r => r.printerId === filterVal);
+      return list;
+    }
+
+    function syncSelectionUI() {
+      const liveSet = new Set((state.receipts || []).map(r => r.id));
+      for (const id of [...selectedIds]) {
+        if (!liveSet.has(id)) selectedIds.delete(id);
+      }
+      const delBtn = document.getElementById("deleteSelectedBtn");
+      const selBtn = document.getElementById("selectAllBtn");
+      const count = selectedIds.size;
+      if (delBtn) {
+        delBtn.style.display = count > 0 ? "" : "none";
+        delBtn.textContent = `Xoá đã chọn (${count})`;
+      }
+      if (selBtn) {
+        const vis = getVisibleReceipts();
+        const allVisSelected = vis.length > 0 && vis.every(r => selectedIds.has(r.id));
+        selBtn.textContent = allVisSelected ? "Bỏ chọn" : "Chọn hết";
+      }
+    }
+
+    function toggleSelect(id, checked) {
+      if (checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      renderReceipts();
+    }
+
+    function toggleSelectVisible() {
+      const vis = getVisibleReceipts();
+      if (vis.length === 0) return;
+      const allVisSelected = vis.every(r => selectedIds.has(r.id));
+      if (allVisSelected) {
+        vis.forEach(r => selectedIds.delete(r.id));
+      } else {
+        vis.forEach(r => selectedIds.add(r.id));
+      }
+      renderReceipts();
+    }
+
+    async function deleteOneReceipt(id) {
+      const res = await fetch("/api/receipts/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: [id] })
+      });
+      if (res.ok) {
+        selectedIds.delete(id);
+        state = await res.json();
+        renderAll();
+        showToast("Đã xoá 1 phiếu");
+      }
+    }
+
+    async function deleteSelected() {
+      const ids = [...selectedIds];
+      if (ids.length === 0) return;
+      const res = await fetch("/api/receipts/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids })
+      });
+      if (res.ok) {
+        selectedIds.clear();
+        state = await res.json();
+        renderAll();
+        showToast(`Đã xoá ${ids.length} phiếu`);
+      }
+    }
+
+    function receiptCardHTML(r) {
+      const isLabel = r.printerKind === "label";
+      const st = r.status || "printed";
+      const folded = isCollapsed(r.id);
+      const checked = selectedIds.has(r.id);
+      const badges = [
+        statusBadgeHTML(st),
+        r.kindMismatch ? `<span class="tag tag-danger">SAI LOẠI MÁY</span>` : "",
+        r.isDuplicate ? `<span class="tag tag-danger">TRÙNG ẢNH</span>` : "",
+        (r.isBlank && st !== "failed") ? `<span class="tag tag-warn">ẢNH TRẮNG</span>` : "",
+        `<span class="tag ${r.protocol === "tspl" ? "tag-label" : "tag-receipt"}">${r.protocol === "tspl" ? "TSPL" : "ESC/POS"}</span>`,
+        r.cut ? `<span class="tag tag-gray">CẮT GIẤY</span>` : "",
+        r.drawerOpened ? `<span class="tag tag-warn">MỞ KÉT</span>` : "",
+        r.flushedZeros > 0 ? `<span class="tag tag-gray">XẢ ${(r.flushedZeros / 1024).toFixed(1)}KB 0x00</span>` : ""
+      ].filter(Boolean).join("");
+
+      const imgBlock = st === "failed"
+        ? `<div class="empty" style="margin:10px;padding:16px;border-color:#fecaca;background:#fef2f2;color:#991b1b;font-size:12.5px;"><strong>Chưa in được:</strong> ${esc(r.statusReason || "Lỗi kết nối / trạng thái")}</div>`
+        : folded
+          ? ""
+          : (r.imageUrl
+            ? `<div class="r-mat" onclick="openZoom('${esc(r.imageUrl)}')" title="Bấm để phóng to"><img src="${esc(r.imageUrl)}" alt="Phiếu in" /></div>`
+            : `<div class="empty" style="margin:10px;padding:18px;">Không có dữ liệu ảnh raster</div>`);
+
+      const toggleBtn = (st === "failed" || !r.imageUrl)
+        ? ""
+        : `<button class="btn btn-sm" style="padding:3px 8px;font-size:11px;" onclick="toggleReceipt('${esc(r.id)}')">${folded ? "Xem ảnh" : "Thu gọn"}</button>`;
+
+      return `
+        <div class="r-card" style="${checked ? "outline:2px solid var(--primary);outline-offset:-1px;" : ""}${st === "failed" ? "border-color:#fecaca;" : st === "queued" ? "border-color:#fde68a;" : st === "printing" ? "border-color:#93c5fd;" : ""}">
+          <div class="r-head">
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleSelect('${esc(r.id)}', this.checked)" title="Chọn để xoá" style="margin-top:3px;width:15px;height:15px;cursor:pointer;accent-color:var(--primary);" />
+              <div>
+                <div style="font-weight:700;font-size:13.5px;">${isLabel ? "🏷" : "🧾"} ${esc(r.printerName)}</div>
+                <div style="font-size:11.5px;color:var(--muted);">${fmtTime(r.receivedAt)} · :${r.port} · ${esc(r.clientAddr)}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              ${st === "printed" ? `<span class="tag tag-gray">${r.durationMs} ms</span>` : ""}
+              ${toggleBtn}
+              <button class="btn btn-ghost btn-sm" style="padding:3px 6px;color:var(--danger);" title="Xoá phiếu này" onclick="deleteOneReceipt('${esc(r.id)}')">🗑</button>
+            </div>
+          </div>
+          ${imgBlock}
+          <div class="r-foot">
+            <div class="r-meta">
+              ${r.width ? `<span>${r.width}×${r.height}px</span>` : ""}
+              ${r.bands ? `<span>${r.bands} band</span>` : ""}
+              ${r.rawBytes ? `<span>${(r.rawBytes / 1024).toFixed(1)} KB</span>` : ""}
+              <span>${esc(r.paperSize || "")}</span>
+              <span>#${esc(r.hash)}</span>
+            </div>
+            <div class="r-badges">${badges}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReceipts() {
+      const area = document.getElementById("receiptsArea");
+      const list = getVisibleReceipts();
+      syncSelectionUI();
+
+      if (viewMode === "lane") {
+        let printers = state.printers || [];
+        if (filterVal === "kind:receipt") printers = printers.filter(p => p.kind !== "label");
+        else if (filterVal === "kind:label") printers = printers.filter(p => p.kind === "label");
+        else if (filterVal !== "all") printers = printers.filter(p => p.id === filterVal);
+
+        const firstIp = (state.localIps && state.localIps[0]) || "IP-MAY-NAY";
+        area.innerHTML = `<div class="lanes">` + printers.map(p => {
+          const items = list.filter(r => r.printerId === p.id);
+          const qBadge = p.isPrinting
+            ? `<span class="tag tag-warn">● Đang in${p.queuePending > 0 ? " · chờ " + p.queuePending : ""}</span>`
+            : p.queuePending > 0
+              ? `<span class="tag tag-warn">Chờ ${p.queuePending}</span>`
+              : `<span class="tag tag-gray">${items.length} phiếu</span>`;
+          const body = items.length
+            ? items.map(receiptCardHTML).join("")
+            : `<div class="empty" style="padding:26px 12px;font-size:12.5px;">Trống — trỏ máy in về<br/><strong>${esc(p.bindIp || firstIp)}:${p.port}</strong></div>`;
+          return `
+            <div class="lane">
+              <div class="lane-head">
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">${p.kind === "label" ? "🏷" : "🧾"} ${esc(p.name)}</div>
+                  <div style="font-size:11px;color:var(--muted);">${esc(p.bindIp || firstIp)}:${p.port} · ${esc(p.paperSize || "")}</div>
+                </div>
+                ${qBadge}
+              </div>
+              <div class="lane-body">${body}</div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+        return;
+      }
+
+      if (list.length === 0) {
+        const firstIp = (state.localIps && state.localIps[0]) || "IP-MAY-NAY";
+        area.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">🧾</div>
+            <div class="empty-title">Chưa có phiếu hoặc tem nào</div>
+            <div>Trong EasyPOS, thêm máy in LAN trỏ về <strong>${esc(firstIp)}:9100</strong> (phiếu) hoặc <strong>:9102</strong> (tem) rồi bấm in thử.</div>
+          </div>`;
+        return;
+      }
+
+      area.innerHTML = `<div class="r-grid">` + list.map(receiptCardHTML).join("") + `</div>`;
+    }
+
+    function renderEvents() {
+      const box = document.getElementById("eventsList");
+      if (!state.events || state.events.length === 0) {
+        box.innerHTML = `<div class="empty">Chưa có sự kiện giao thức nào.</div>`;
+        return;
+      }
+      box.innerHTML = state.events.map(e => `
+        <div class="evt ${esc(e.level)}">
+          <span class="evt-time">${fmtTime(e.time)}</span>
+          <span><strong>${esc(e.printerName)}</strong> — ${esc(e.message)}</span>
+        </div>
+      `).join("");
+    }
+
+    function selectKind(kind, preferredPaper) {
+      selectedKind = kind;
+      document.getElementById("kindReceipt").classList.toggle("selected", kind === "receipt");
+      document.getElementById("kindLabel").classList.toggle("selected", kind === "label");
+      const opts = PAPER_BY_KIND[kind] || ["80mm"];
+      const sel = document.getElementById("pmPaper");
+      sel.innerHTML = opts.map(s => `<option value="${s}">${s}</option>`).join("");
+      sel.value = (preferredPaper && opts.includes(preferredPaper)) ? preferredPaper : opts[0];
+    }
+
+    function nextFreePort() {
+      const used = new Set(state.printers.map(p => p.port));
+      let p = 9100;
+      while (used.has(p)) p++;
+      return p;
+    }
+
+    function openPrinterModal(id) {
+      editingId = id;
+      const errEl = document.getElementById("pmErr");
+      errEl.style.display = "none";
+      document.getElementById("pmMode").innerHTML = MODES.map(m =>
+        `<option value="${m.value}">${esc(m.label)}</option>`
+      ).join("");
+      document.getElementById("ipSuggestions").innerHTML = (state.localIps || [])
+        .map(ip => `<option value="${esc(ip)}"></option>`).join("");
+
+      if (id) {
+        const p = state.printers.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById("pmTitle").textContent = "Sửa máy in ảo";
+        document.getElementById("pmName").value = p.name;
+        document.getElementById("pmBindIP").value = p.bindIp || "";
+        document.getElementById("pmPort").value = p.port;
+        document.getElementById("pmDelay").value = p.delayMs;
+        document.getElementById("pmMode").value = p.mode;
+        selectKind(p.kind || "receipt", p.paperSize);
+      } else {
+        document.getElementById("pmTitle").textContent = "Thêm máy in ảo mới";
+        document.getElementById("pmName").value = "";
+        document.getElementById("pmBindIP").value = "";
+        document.getElementById("pmPort").value = 9100;
+        document.getElementById("pmDelay").value = 0;
+        document.getElementById("pmMode").value = "ok";
+        selectKind("receipt");
+      }
+      document.getElementById("printerBackdrop").classList.add("open");
+    }
+
+    function closePrinterModal() {
+      document.getElementById("printerBackdrop").classList.remove("open");
+    }
+
+    async function savePrinter() {
+      const errEl = document.getElementById("pmErr");
+      const name = document.getElementById("pmName").value.trim();
+      const bindIp = document.getElementById("pmBindIP").value.trim();
+      const port = Number(document.getElementById("pmPort").value);
+      const paperSize = document.getElementById("pmPaper").value;
+      const delayMs = Number(document.getElementById("pmDelay").value) || 0;
+      const mode = document.getElementById("pmMode").value;
+
+      if (!port || port < 1 || port > 65535) {
+        errEl.textContent = "Cổng TCP phải từ 1 đến 65535.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      const payload = {
+        name: name || `${selectedKind === "label" ? "Máy Tem" : "Máy Phiếu"} :${port}`,
+        bindIp,
+        port,
+        kind: selectedKind,
+        paperSize,
+        delayMs,
+        mode
+      };
+
+      const url = editingId ? `/api/printers/${encodeURIComponent(editingId)}` : "/api/printers";
+      const method = editingId ? "PATCH" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        errEl.textContent = err.error || "Không lưu được cấu hình.";
+        errEl.style.display = "block";
+        return;
+      }
+      state = await res.json();
+      renderAll();
+      closePrinterModal();
+      showToast(editingId ? "Đã cập nhật máy in" : "Đã thêm máy in mới");
+    }
+
+    async function patchPrinter(id, body) {
+      const res = await fetch(`/api/printers/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        state = await res.json();
+        renderAll();
+      }
+    }
+
+    async function deletePrinter(id, name) {
+      const res = await fetch(`/api/printers/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (res.ok) {
+        state = await res.json();
+        renderAll();
+      }
+      showToast("Đã xoá: " + name);
+    }
+
+    async function clearReceipts() {
+      const res = await fetch("/api/receipts/clear", { method: "POST" });
+      selectedIds.clear();
+      if (res.ok) {
+        state = await res.json();
+        renderAll();
+      }
+      showToast("Đã xoá tất cả phiếu");
+    }
+
+    function openZoom(url) {
+      document.getElementById("zoomImg").src = url;
+      document.getElementById("zoomDownload").href = url + "?download=1";
+      document.getElementById("zoomBackdrop").classList.add("open");
+    }
+
+    function closeZoom() {
+      document.getElementById("zoomBackdrop").classList.remove("open");
+    }
+
+    function connectSSE() {
+      const pill = document.getElementById("livePill");
+      const text = document.getElementById("liveText");
+      const es = new EventSource("/api/events");
+      es.onopen = () => {
+        pill.classList.remove("off");
+        text.textContent = "Đang chạy";
+      };
+      es.onerror = () => {
+        pill.classList.add("off");
+        text.textContent = "Mất kết nối";
+      };
+      es.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (msg.type === "state") {
+          state = msg.data;
+          renderAll();
+        }
+      };
+    }
+
+    connectSSE();
+  </script>
+</body>
+
+</html>

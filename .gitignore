@@ -1,0 +1,11 @@
+# Build artifacts
+dist/
+
+# Runtime local config
+virtual_escpos_printer.json
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+*.log
