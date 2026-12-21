@@ -16,7 +16,16 @@ Máy in nhiệt ảo đa nền tảng (Go, không cần cài thư viện ngoài)
 - **Độ trễ in** (`0 – 8000 ms`) để test hàng đợi đa máy (`PrinterJobGate`, `LanPrintFlagGate` UDP).
 - Tự gắn cảnh báo **`TRÙNG ẢNH`** (trùng hash trong 15s) và **`ẢNH TRẮNG`**, xem zoom & tải PNG.
 
-## Chạy nhanh
+## Tải về chạy ngay (khuyên dùng cho QA — không cần cài Go)
+Tải file theo hệ điều hành tại **[GitHub Releases (Latest)](https://github.com/nhanHai1998/virtual_escpos_printer/releases/latest)**:
+- **Windows:** tải `virtual-printer-win-amd64.exe` → **bấm đúp là chạy** (tự mở trình duyệt).
+- **macOS (Apple Silicon):** tải `virtual-printer-mac-arm64` → mở Terminal:
+  ```bash
+  chmod +x ~/Downloads/virtual-printer-mac-arm64 && ~/Downloads/virtual-printer-mac-arm64
+  ```
+- **Linux:** tải `virtual-printer-linux-amd64` → `chmod +x virtual-printer-linux-amd64 && ./virtual-printer-linux-amd64`.
+
+## Chạy từ mã nguồn (dành cho Dev)
 ```bash
 go run .
 ```
@@ -43,7 +52,10 @@ GOOS=darwin GOARCH=arm64 go build -o dist/virtual-printer-mac-arm64 .
 # macOS (Intel)
 GOOS=darwin GOARCH=amd64 go build -o dist/virtual-printer-mac-amd64 .
 
-# Windows (64-bit)
+# Windows (PowerShell)
+$env:GOOS="windows"; $env:GOARCH="amd64"; go build -o dist/virtual-printer-win-amd64.exe .
+
+# Windows (build từ macOS / Linux)
 GOOS=windows GOARCH=amd64 go build -o dist/virtual-printer-win-amd64.exe .
 
 # Linux (64-bit)
